@@ -14,6 +14,10 @@ struct TriMatrix {
 const int MAX_N = 100000
 
 int main() {
+
+    TriMatrix* lst[100];   // список матриц программы
+    int cnt = 0;
+
     cout << "Hellow world";
     return 0;
 }

@@ -1,13 +1,14 @@
 #include <iostream>
 
 using namespace std;
+
 //максимально возможная размерность
 const int MAX_N = 100000
 
 //ошибки
-const char* MSG_MEMORY = "Ошибка: недостаточно оперативной памяти для матрицы такого размера";
-const char* MSG_OVERFLOW = "Ошибка: переполнение, результат слишком велик для целых чисел";
-const char* MSG_SINGULAR = "Ошибка: определитель равен нулю, обратная матрица не существует";
+const string MSG_MEMORY = "Ошибка: недостаточно оперативной памяти для матрицы такого размера";
+const string MSG_OVERFLOW = "Ошибка: переполнение, результат слишком велик для целых чисел";
+const string MSG_SINGULAR = "Ошибка: определитель равен нулю, обратная матрица не существует";
 
 // Вид матрицы
 const int KIND_LOWER = 0;  // нижнетреугольная: ненулевые при j <= i
@@ -23,7 +24,28 @@ struct TriMatrix {
     long long size;   // сколько элементов хранится всегда N*(N+1)/2, но чтобы не пересчитывать каждый раз добавил
     double* data;     // упакованная матрица прим [1,2,3] 
 };
-//принимает на вход номер матрицы, возвращает строку с названием этой матрицы
+
+//проверяет одинаковые ли матрицы а и б
+static void checkSame(const TriMatrix& a, const TriMatrix& b) {
+    if (a.n != b.n) throw string("Ошибка: матрицы должны быть одного размера");
+    if (a.kind != b.kind) throw string("Ошибка: матрицы должны быть одного вида (треугольности)");
+}
+
+//освобождает результат и бросает ошибку
+static void fail(TriMatrix& r, const char* msg) {
+    freeMatrix(r);
+    throw string(msg);
+}
+
+//убирает пробелы по краям
+string trimStr(const string& s) {
+    size_t a = 0, b = s.size();
+    while (a < b && isspace((unsigned char)s[a])) a++;
+    while (b > a && isspace((unsigned char)s[b - 1])) b--;
+    return s.substr(a, b - a);
+}
+
+//принимает на вход kind(тип матрицы но в виде числа), возвращает строку с названием типа этой матрицы
 string kindName(int kind) {
     if (kind == KIND_LOWER) return "Нижнетреугольная";
     if (kind == KIND_UPPER) return "Верхнетреугольная";
@@ -32,9 +54,9 @@ string kindName(int kind) {
 }
 
 //Возвращает тип значений в матрицы, принимает параметр ИсИнт
-string typeName(bool isInt) { 
-if (IsInt) return "целые";
-else return "действительные";
+string typeName(bool isInt) {
+    if (IsInt) return "целые";
+    return "действительные";
 }
 
 //принимает матрицу и номер строки, возвращает с какого индекса начинается строка i
@@ -91,7 +113,7 @@ TriMatrix createMatrix(long long n, int kind, bool isInt) {
 
     //без файла подкачки система при нехватке памяти убивает процесс, поэтому проверяем заранее (не больше 70% свободной)
     if (avail != 0 && bytes > avail / 10 * 7) throw string("Ошибка: недостаточно оперативной памяти для матрицы такого размера"); // чтобы линукс не убила процесс, мягкая проверка на доступность ОЗУ
-    
+
     if ((unsigned long long)m.size > size_t(-1)) / sizeof(double)) throw string("Ошибка: недостаточно оперативной памяти для матрицы такого размера"); // проверка на то вле
     try {
         m.data = new double[(size_t)m.size](); //все элементы = 0
@@ -104,7 +126,9 @@ TriMatrix createMatrix(long long n, int kind, bool isInt) {
 
 int main() {
 
-    TriMatrix* lst[100];   // список матриц программы
+    srand((unsigned)time(0)) //инициализация рандома
+
+        TriMatrix* lst[100];   // список матриц программы
     int cnt = 0;
 
     cout << "Hellow world";

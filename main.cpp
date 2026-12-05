@@ -26,7 +26,7 @@ struct TriMatrix {
 };
 
 //проверяет одинаковые ли матрицы а и б
-static void checkSame(const TriMatrix& a, const TriMatrix& b) {
+static void checkSame(TriMatrix& a, TriMatrix& b) {
     if (a.n != b.n) throw string("Ошибка: матрицы должны быть одного размера");
     if (a.kind != b.kind) throw string("Ошибка: матрицы должны быть одного вида (треугольности)");
 }
@@ -59,23 +59,40 @@ string typeName(bool isInt) {
     return "действительные";
 }
 
+//проверка является ли путь папкой а не файлом
+bool isDirectory(const string& path) { 
+    string p = path;
+    if (p.size() == 2 && p[1] == ':') p += "/"; //диск "C:" преобразует путь в для винды "C:/" 
+    struct stat st;//создаем системную структуру стат для считывания
+    if (stat(p.c_str(), &st) != 0) return false; // заполнение структуры st информацией о файле - 0 значит не получилось
+    return (st.st_mode & S_IFDIR) != 0; // проверяет бит условия является ли папкой и возвращает результат
+}
+//указатель на начало строки
+double* rowPtr(TriMatrix& m, long long i) { 
+    return m.data + rowOffset(m, i);
+}
 //принимает матрицу и номер строки, возвращает с какого индекса начинается строка i
-long long rowOffset(const TriMatrix& m, long long i) {
+long long rowOffset(TriMatrix& m, long long i) {
     if (m.kind == KIND_LOWER || m.kind == KIND_RIGHT) return i * (i + 1) / 2;
     return i * m.n - (i > 0 ? i * (i - 1) / 2 : 0); //верхняя и левая
 }
 //принимает матрицу и номер строки, возвращает количество элементов в строке i
-long long rowLen(const TriMatrix& m, long long i) {
+long long rowLen(TriMatrix& m, long long i) {
     if (m.kind == KIND_LOWER || m.kind == KIND_RIGHT) return i + 1;
     return m.n - i;
 }
 //принимает матрицу и номер строки, возвращает то в каком столбце находится первый хранимый элемент строки i
-long long colStart(const TriMatrix& m, long long i) {
+long long colStart(TriMatrix& m, long long i) {
     if (m.kind == KIND_LOWER) return 0;
     if (m.kind == KIND_UPPER) return i;
     if (m.kind == KIND_LEFT) return 0;
     return m.n - 1 - i; //правая
 }
+
+//
+
+
+
 
 long long freeMemoryBytes() { //сколько оперативной памяти свободно (0 - не удалось узнать)
 #ifdef _WIN32

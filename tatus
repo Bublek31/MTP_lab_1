@@ -1,0 +1,77 @@
+[1mdiff --git a/main.cpp b/main.cpp[m
+[1mindex d9e00f2..06fd259 100644[m
+[1m--- a/main.cpp[m
+[1m+++ b/main.cpp[m
+[36m@@ -2,6 +2,72 @@[m
+ [m
+ using namespace std;[m
+ [m
+[32m+[m[32m// Освобождает память, занятую данными матрицы, и сбрасывает её размеры.[m
+[32m+[m[32mvoid freeMatrix(Matrix& m) {[m
+[32m+[m[32m    delete[] m.data;[m
+[32m+[m[32m    m.data = nullptr;[m
+[32m+[m[32m    m.rows = 0;[m
+[32m+[m[32m    m.cols = 0;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m// Складывает две матрицы поэлементно и возвращает результат в новой матрице.[m
+[32m+[m[32mMatrix addMatrices(const Matrix& a, const Matrix& b) {[m
+[32m+[m[32m    if (!checkSame(a, b)) {[m
+[32m+[m[32m        throw invalid_argument("addMatrices: матрицы разного размера");[m
+[32m+[m[32m    }[m
+[32m+[m[32m    Matrix result = CreateMatrix(a.rows, a.cols);[m
+[32m+[m[32m    for (size_t i = 0; i < a.rows * a.cols; ++i) {[m
+[32m+[m[32m        result.data[i] = a.data[i] + b.data[i];[m
+[32m+[m[32m    }[m
+[32m+[m[32m    return result;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mMatrix inverseMatrix(const Matrix& m) {[m
+[32m+[m[32m    if (m.rows != m.cols) {[m
+[32m+[m[32m        throw invalid_argument("inverseMatrix: матрица не квадратная");[m
+[32m+[m[32m    }[m
+[32m+[m[32m    const size_t n = m.rows;[m
+[32m+[m[32m    Matrix inv = CreateMatrix(n, n);[m
+[32m+[m
+[32m+[m[32m    // Расширенная матрица [A | E] в виде вектора строк.[m
+[32m+[m[32m    vector<vector<double>> a(n, vector<double>(2 * n, 0.0));[m
+[32m+[m[32m    for (size_t i = 0; i < n; ++i) {[m
+[32m+[m[32m        for (size_t j = 0; j < n; ++j) a[i][j] = m.data[i * n + j];[m
+[32m+[m[32m        a[i][n + i] = 1.0;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    for (size_t col = 0; col < n; ++col) {[m
+[32m+[m[32m        // Выбор главного элемента: строка с максимальным модулем в столбце.[m
+[32m+[m[32m        size_t pivot = col;[m
+[32m+[m[32m        for (size_t r = col + 1; r < n; ++r)[m
+[32m+[m[32m            if (fabs(a[r][col]) > fabs(a[pivot][col])) pivot = r;[m
+[32m+[m
+[32m+[m[32m        if (fabs(a[pivot][col]) < 1e-12) {[m
+[32m+[m[32m            freeMatrix(inv);[m
+[32m+[m[32m            throw runtime_error("inverseMatrix: матрица вырожденная");[m
+[32m+[m[32m        }[m
+[32m+[m[32m        swap(a[pivot], a[col]);[m
+[32m+[m
+[32m+[m[32m        // Нормируем строку и обнуляем остальные элементы столбца.[m
+[32m+[m[32m        const double diag = a[col][col];[m
+[32m+[m[32m        for (double& x : a[col]) x /= diag;[m
+[32m+[m[32m        for (size_t r = 0; r < n; ++r) {[m
+[32m+[m[32m            if (r == col) continue;[m
+[32m+[m[32m            const double factor = a[r][col];[m
+[32m+[m[32m            for (size_t k = 0; k < 2 * n; ++k)[m
+[32m+[m[32m                a[r][k] -= factor * a[col][k];[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    // Правая половина расширенной матрицы — это обратная матрица.[m
+[32m+[m[32m    for (size_t i = 0; i < n; ++i)[m
+[32m+[m[32m        for (size_t j = 0; j < n; ++j)[m
+[32m+[m[32m            inv.data[i * n + j] = a[i][n + j];[m
+[32m+[m
+[32m+[m[32m    return inv;[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+ int main() {[m
+     cout << "Hellow world";[m
+     return 0;[m
